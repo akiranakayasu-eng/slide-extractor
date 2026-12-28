@@ -1,0 +1,34 @@
+# slidex — Presentation video → slides (local only) / プレゼン動画からスライド抽出（ローカル完結）
+
+[日本語](#日本語) | [English](#english)
+
+## 日本語
+**状態: MVP（0.1.0）。** 動画の読み込み → スライド切り替わり検出 → PNG（元解像度・字幕込み）書き出しまで。GUI・字幕OCR・PDF・Markdown は次段階（`PLAN.md` 参照）。動画も抽出データも外部へ送りません。
+
+### インストール（macOS, Intel / Apple Silicon 共通）
+```
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+FFmpeg は MVP では不要です（OpenCV が MP4 を読みます）。OCR・動画の区間書き出しを足す段階で `brew install ffmpeg` を使います。
+
+### 使い方
+```
+python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88 --sensitivity 0.012
+```
+- `--roi x,y,w,h`: 検出対象の範囲（画面に対する 0〜1 の割合）。字幕帯・話者映像を除外。書き出す画像は常に画面全体。
+- `--sensitivity`: 画面のうち変化した割合がこの値を超えたら新スライド。小さいほど敏感（既定 0.012）。
+- `out/slide_001.png …` と `out/slides.csv`（番号・時刻・ファイル）を出力。
+
+### 検出の仕組み
+2 fps で検出範囲だけを比較 → 連続 2 サンプルが静止して初めて採用（フェード途中を除外）→ 直前のスライドから十分変化し、過去のスライドと重複しないものを採用 → 同じスライドに項目が足されるだけの変化は同一スライドとして統合し、完成した状態の画面を保存。
+
+### テスト
+`python3 tests/test_synthetic.py`（合成動画：フェード・箇条書きアニメ・字幕・ノイズ映像つき）。**実際の発表動画での精度検証はこれから**です。
+
+## English
+**Status: MVP (0.1.0)** — load video, detect slide changes, export full-resolution PNGs (subtitles kept). GUI, subtitle OCR, PDF and Markdown come next (see `PLAN.md`). Nothing leaves your machine.
+
+Install: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (macOS Intel/Apple Silicon). Run: `python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88`. `--roi` excludes subtitle bars / speaker video from detection only; exported PNGs are always the whole frame. `--sensitivity` is the fraction of the area that must change (lower = more sensitive). Output: `slide_NNN.png` and `slides.csv`.
+
+Verified so far only on a synthetic video (`tests/test_synthetic.py`); validation on real talks is the next step.
