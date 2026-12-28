@@ -1,3 +1,4 @@
 opencv-python>=4.8
+PySide6>=6.6
 numpy
 # Phase 2+ (not needed for the MVP): PySide6, img2pdf, ocrmac (macOS Apple Vision), rapidocr-onnxruntime

@@ -20,6 +20,8 @@ python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88 --sensitivity 0.012
 - `--sensitivity`: 画面のうち変化した割合がこの値を超えたら新スライド。小さいほど敏感（既定 0.012）。
 - `out/slide_001.png …` と `out/slides.csv`（番号・時刻・ファイル）を出力。
 
+GUI（骨組み）: `python3 -m slidex.gui [talk.mp4]` — ドロップで読み込み、プレビュー上をドラッグして検出範囲を指定、感度、検出、サムネイル（ダブルクリックで該当位置へ）、削除、現在位置の手動追加、PNG書き出し。
+
 ### 検出の仕組み
 2 fps で検出範囲だけを比較 → 連続 2 サンプルが静止して初めて採用（フェード途中を除外）→ 直前のスライドから十分変化し、過去のスライドと重複しないものを採用 → 同じスライドに項目が足されるだけの変化は同一スライドとして統合し、完成した状態の画面を保存。
 
@@ -30,5 +32,7 @@ python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88 --sensitivity 0.012
 **Status: MVP (0.1.0)** — load video, detect slide changes, export full-resolution PNGs (subtitles kept). GUI, subtitle OCR, PDF and Markdown come next (see `PLAN.md`). Nothing leaves your machine.
 
 Install: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (macOS Intel/Apple Silicon). Run: `python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88`. `--roi` excludes subtitle bars / speaker video from detection only; exported PNGs are always the whole frame. `--sensitivity` is the fraction of the area that must change (lower = more sensitive). Output: `slide_NNN.png` and `slides.csv`.
+
+GUI skeleton: `python3 -m slidex.gui [talk.mp4]` (drop, drag the detection area, detect, thumbnails, delete, add frame, export PNG).
 
 Verified so far only on a synthetic video (`tests/test_synthetic.py`); validation on real talks is the next step.
