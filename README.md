@@ -7,9 +7,10 @@
 
 ### インストール（macOS, Intel / Apple Silicon 共通）
 ```
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+bash setup.sh   # 初回だけ。venv 作成・ライブラリ・Tesseract
+bash run.sh     # GUI を起動
 ```
+`pip` というコマンドが無くても動きます（`python3 -m pip` を使います）。
 FFmpeg は MVP では不要です（OpenCV が MP4 を読みます）。OCR・動画の区間書き出しを足す段階で `brew install ffmpeg` を使います。
 
 ### 使い方
@@ -38,7 +39,7 @@ OCR は `--ocr auto|vision|tesseract`。`vision`（Apple Vision, `pip install oc
 ## English
 **Status: MVP (0.1.0)** — load video, detect slide changes, export full-resolution PNGs (subtitles kept). GUI, subtitle OCR, PDF and Markdown come next (see `PLAN.md`). Nothing leaves your machine.
 
-Install: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (macOS Intel/Apple Silicon). Run: `python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88`. `--roi` excludes subtitle bars / speaker video from detection only; exported PNGs are always the whole frame. `--sensitivity` is the fraction of the area that must change (lower = more sensitive). Output: `slide_NNN.png` and `slides.csv`.
+Install: `bash setup.sh` once (creates a venv, installs dependencies and Tesseract; no bare `pip` needed), then `bash run.sh` for the GUI (macOS Intel/Apple Silicon). Run: `python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88`. `--roi` excludes subtitle bars / speaker video from detection only; exported PNGs are always the whole frame. `--sensitivity` is the fraction of the area that must change (lower = more sensitive). Output: `slide_NNN.png` and `slides.csv`.
 
 GUI skeleton: `python3 -m slidex.gui [talk.mp4]` (drop, drag the detection area, detect, thumbnails, delete, add frame, export PNG).
 
