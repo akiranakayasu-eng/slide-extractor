@@ -22,6 +22,13 @@ python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88 --sensitivity 0.012
 
 GUI（骨組み）: `python3 -m slidex.gui [talk.mp4]` — ドロップで読み込み、プレビュー上をドラッグして検出範囲を指定、感度、検出、サムネイル（ダブルクリックで該当位置へ）、削除、現在位置の手動追加、PNG書き出し。
 
+### 字幕・書き出し（第2段階）
+```
+python3 -m slidex.cli talk.mp4 -o out --auto-subtitle --pdf --markdown
+```
+`--auto-subtitle` は画面下の字幕帯を自動で探し、スライド検出から外して OCR します（`--subtitle-roi x,y,w,h` で手動指定）。出力: `slide_NNN.png`, `slides.csv`, `slides.pdf`, `slides.md`, `subtitles.txt/.csv/.srt`。連続する同一字幕は 1 件にまとめます。
+OCR は `--ocr auto|vision|tesseract`。`vision`（Apple Vision, `pip install ocrmac`）が Mac では最優先、無ければ Tesseract（`brew install tesseract tesseract-lang`）。実測（日本語字幕6行・CER）: Tesseract 3倍拡大+二値化 2.8%、RapidOCR 既定モデル 54%（中国語モデルでかな不可）。Apple Vision は Mac で未測定。
+
 ### 検出の仕組み
 2 fps で検出範囲だけを比較 → 連続 2 サンプルが静止して初めて採用（フェード途中を除外）→ 直前のスライドから十分変化し、過去のスライドと重複しないものを採用 → 同じスライドに項目が足されるだけの変化は同一スライドとして統合し、完成した状態の画面を保存。
 
@@ -34,5 +41,7 @@ GUI（骨組み）: `python3 -m slidex.gui [talk.mp4]` — ドロップで読み
 Install: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (macOS Intel/Apple Silicon). Run: `python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88`. `--roi` excludes subtitle bars / speaker video from detection only; exported PNGs are always the whole frame. `--sensitivity` is the fraction of the area that must change (lower = more sensitive). Output: `slide_NNN.png` and `slides.csv`.
 
 GUI skeleton: `python3 -m slidex.gui [talk.mp4]` (drop, drag the detection area, detect, thumbnails, delete, add frame, export PNG).
+
+Subtitles: `--auto-subtitle` finds the subtitle band, excludes it from slide detection and OCRs it; `--pdf`, `--markdown`; OCR `--ocr auto|vision|tesseract` (Apple Vision via `ocrmac` preferred on Mac; Tesseract fallback: `brew install tesseract tesseract-lang`). Measured on 6 Japanese subtitle lines: Tesseract 3x+Otsu CER 2.8%; RapidOCR default model 54% (Chinese model). Apple Vision not yet measured.
 
 Verified so far only on a synthetic video (`tests/test_synthetic.py`); validation on real talks is the next step.

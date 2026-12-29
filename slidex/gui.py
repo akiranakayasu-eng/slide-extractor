@@ -79,12 +79,14 @@ class Main(QMainWindow):
         self.exp_btn = QPushButton("PNG書き出し / Export PNG"); self.exp_btn.clicked.connect(self.export)
         self.del_btn = QPushButton("削除 / Delete"); self.del_btn.clicked.connect(self.delete_sel)
         self.add_btn = QPushButton("今の位置を追加 / Add current frame"); self.add_btn.clicked.connect(self.add_current)
+        self.sub_btn = QPushButton("字幕を文字起こし / Transcribe subtitles"); self.sub_btn.clicked.connect(self.transcribe_subs)
+        self.cues = []
         self.bar = QProgressBar()
         self.list = QListWidget(); self.list.setViewMode(QListWidget.IconMode); self.list.setIconSize(QSize(200, 112))
         self.list.setResizeMode(QListWidget.Adjust); self.list.setMovement(QListWidget.Static); self.list.setSelectionMode(QListWidget.ExtendedSelection)
         self.list.itemDoubleClicked.connect(self.jump)
         row = QHBoxLayout()
-        for w in (QLabel("感度 / Sensitivity"), self.sens, self.run_btn, self.add_btn, self.del_btn, self.exp_btn): row.addWidget(w)
+        for w in (QLabel("感度 / Sensitivity"), self.sens, self.run_btn, self.add_btn, self.del_btn, self.sub_btn, self.exp_btn): row.addWidget(w)
         lay = QVBoxLayout(); lay.addWidget(self.preview, 3); lay.addWidget(self.seek); lay.addLayout(row); lay.addWidget(self.bar); lay.addWidget(self.list, 2)
         c = QWidget(); c.setLayout(lay); self.setCentralWidget(c); self.resize(1000, 900)
 
@@ -105,8 +107,13 @@ class Main(QMainWindow):
 
     def run(self):
         if not self.path: return
+        roi = self.preview.roi
+        if roi is None:                                   # nothing dragged: exclude an auto-detected subtitle band
+            from .autoroi import find_subtitle_band
+            band = find_subtitle_band(self.path)
+            if band: roi = (0.0, 0.0, 1.0, max(0.1, band[0] - 0.01))
         self.run_btn.setEnabled(False)
-        self.w = Worker(self.path, self.preview.roi, Params(min_change=self.sens.value()))
+        self.w = Worker(self.path, roi, Params(min_change=self.sens.value()))
         self.w.progress.connect(self.bar.setValue); self.w.done.connect(self.finished); self.w.start()
 
     def finished(self, slides):
@@ -131,9 +138,25 @@ class Main(QMainWindow):
 
     def jump(self, item): self.seek.setValue(int(item.data(Qt.UserRole).time * self.info["fps"]))
 
+    def transcribe_subs(self):
+        """Subtitle area = the dragged area is the SLIDE area; the subtitle band is auto-detected (bottom strip)."""
+        from .autoroi import find_subtitle_band
+        from .subtitles import transcribe
+        from .ocr import get_engine
+        band = find_subtitle_band(self.path) if self.path else None
+        if not band: self.setWindowTitle("slidex — subtitle band not found"); return
+        _, ocr = get_engine("auto")
+        self.cues = transcribe(self.path, (0.0, band[0], 1.0, band[1] - band[0]), ocr)
+        self.setWindowTitle(f"slidex — {len(self.cues)} subtitle cues")
+
     def export(self):
         d = QFileDialog.getExistingDirectory(self, "Export folder")
-        if d: save_index(self.slides, save_png(self.slides, d), d)
+        if not d: return
+        from .export import save_subtitles, save_pdf, save_markdown
+        paths = save_png(self.slides, d); save_index(self.slides, paths, d)
+        if self.slides: save_pdf(paths, os.path.join(d, "slides.pdf"))
+        if self.cues: save_subtitles(self.cues, d)
+        save_markdown(self.slides, paths, self.cues, os.path.join(d, "slides.md"))
 
 
 def main():
