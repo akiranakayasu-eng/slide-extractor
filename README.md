@@ -4,6 +4,8 @@
 
 ## 日本語
 ライセンス: MIT（`LICENSE`）。利用ライブラリは `THIRD_PARTY.md`。**動画・抽出結果は外部に送信されません**（すべてローカル処理）。学生の発表動画など第三者の動画を扱うときは、各自で本人の同意・大学の規則を確認してください。
+**対象OS: macOS 専用（Intel / Apple Silicon）。ウェブ版・Windows 版はありません。**
+
 **状態: 実験版（0.2.0）。** 動画の読み込み、スライド切り替わり検出、字幕OCR、PNG・PDF・SRT/CSV/TXT・Markdown 書き出し、GUI（骨組み）が入っています。実際の発表動画1本での確認のみで、Mac実機での試験はこれからです。計画は `PLAN.md`。動画も抽出データも外部へ送りません。
 
 ### インストール（macOS, Intel / Apple Silicon 共通）
@@ -39,6 +41,8 @@ OCR は `--ocr auto|vision|tesseract`。`vision`（Apple Vision, `pip install oc
 
 ## English
 License: MIT (`LICENSE`); dependencies in `THIRD_PARTY.md`. **Videos and results never leave your machine** (all processing is local). When using other people's videos (e.g. student presentations), check consent and your institution's rules yourself.
+**Platform: macOS only (Intel / Apple Silicon). No web or Windows version.**
+
 **Status: experimental (0.2.0)** — slide-change detection, subtitle OCR, export (PNG, PDF, SRT/CSV/TXT, Markdown) and a GUI skeleton. Checked on one real talk video only; Mac testing is still pending (see `PLAN.md`). Nothing leaves your machine.
 
 Install: `bash setup.sh` once (creates a venv, installs dependencies and Tesseract; no bare `pip` needed), then `bash run.sh` for the GUI (macOS Intel/Apple Silicon). Run: `python3 -m slidex.cli talk.mp4 -o out --roi 0,0,0.8,0.88`. `--roi` excludes subtitle bars / speaker video from detection only; exported PNGs are always the whole frame. `--sensitivity` is the fraction of the area that must change (lower = more sensitive). Output: `slide_NNN.png` and `slides.csv`.
